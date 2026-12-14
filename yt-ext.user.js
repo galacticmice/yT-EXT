@@ -1,6 +1,7 @@
 // ==UserScript==
 // @name         yT-EXT
 // @namespace    https://github.com/galacticmice/yT-EXT
+// @author       galacticmice
 // @version      0.4.7
 // @description  Extract only necessary details for YouTube browsing experience. No thumbnails, minimal clickbait titles thanks to DeArrow.
 // @homepageURL  https://github.com/galacticmice/yT-EXT
