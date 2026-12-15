@@ -2,7 +2,7 @@
 // @name         yT-EXT
 // @namespace    https://github.com/galacticmice/yT-EXT
 // @author       galacticmice
-// @version      0.4.7
+// @version      0.4.8
 // @description  Extract only necessary details for YouTube browsing experience. No thumbnails, minimal clickbait titles thanks to DeArrow.
 // @homepageURL  https://github.com/galacticmice/yT-EXT
 // @supportURL   https://github.com/galacticmice/yT-EXT/issues
@@ -46,6 +46,11 @@
         '.shortsLockupViewModelHostEndpoint', '[class*="shortsLockupViewModelHostThumbnail"]',
         'ytd-reel-item-renderer #thumbnail', 'ytd-reel-item-renderer #thumbnail-container'
     ].join(', ');
+    const gridCardSelector = `:is(${cardSelector}, ytd-rich-item-renderer:has(:is(${cardSelector})))`;
+    const searchGrid = `ytd-search #primary ytd-item-section-renderer > #contents:has(> :is(${cardSelector}))`;
+    const youPage = 'ytd-browse[page-subtype="you"]';
+    const youGrid = `${youPage} ytd-rich-shelf-renderer :is(#contents, #items):has(> :is(ytd-rich-item-renderer, ${cardSelector}))`;
+    const feedGrid = `:is(ytd-rich-grid-renderer > #contents, ${searchGrid}, ${youGrid})`;
 
     GM_addStyle(`
         :is(${thumbnailSelector}):not([data-yt-dear-link], :has([data-yt-dear-link])),
@@ -60,19 +65,42 @@
             flex-direction: column !important;
             align-items: stretch !important;
         }
-        ytd-rich-grid-renderer > #contents {
+        ${feedGrid} {
             display: grid !important;
             /* Allow two columns only when both cards have at least 360px. */
             grid-template-columns: repeat(auto-fill, minmax(min(100%, max(360px, calc((100% - var(--ytd-rich-grid-item-margin, 16px)) / 2))), 1fr)) !important;
             column-gap: var(--ytd-rich-grid-item-margin, 16px) !important;
-            width: calc(100% - 2 * var(--ytd-rich-grid-gutter-margin, 16px) - var(--ytd-rich-grid-item-margin, 16px)) !important;
             max-width: none !important;
             box-sizing: border-box !important;
             margin-inline: auto !important;
         }
-        :is(ytd-rich-grid-renderer, ytd-rich-grid-row) > #contents
-            > :not(ytd-rich-grid-row, ytd-rich-item-renderer:has(:is(${cardSelector}))) {
+        ytd-rich-grid-renderer > #contents {
+            width: calc(100% - 2 * var(--ytd-rich-grid-gutter-margin, 16px) - var(--ytd-rich-grid-item-margin, 16px)) !important;
+        }
+        :is(${feedGrid}, ytd-rich-grid-row > #contents) > :not(ytd-rich-grid-row, ${gridCardSelector}) {
             grid-column: 1 / -1;
+        }
+
+        ytd-search > #container,
+        ytd-search ytd-two-column-search-results-renderer {
+            width: 100% !important;
+            max-width: none !important;
+            box-sizing: border-box !important;
+        }
+        ytd-search ytd-two-column-search-results-renderer > #primary {
+            flex: 1 1 0 !important;
+            min-width: 0 !important;
+            max-width: none !important;
+        }
+        ${searchGrid}, ${youGrid} { width: 100% !important; }
+
+        ${youPage} :is(ytd-rich-section-renderer, ytd-rich-section-renderer > #content,
+                       ytd-rich-shelf-renderer, ytd-rich-shelf-renderer > #dismissible) {
+            width: 100% !important;
+            min-width: 0 !important;
+            max-width: 100% !important;
+            box-sizing: border-box !important;
+            margin-inline: 0 !important;
         }
         ytd-rich-grid-renderer ytd-rich-item-renderer:has(:is(${cardSelector})),
         :is(${cardSelector}):not([hidden]) {
